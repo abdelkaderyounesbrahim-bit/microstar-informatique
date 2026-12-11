@@ -103,6 +103,28 @@ For Docker deployment:
 
 For local development without Docker, install Python 3.13, Node.js 22, PostgreSQL 17, and Redis 7. Docker Compose is the recommended path because it provides the same service topology used for deployment.
 
+## Python dependency security
+
+The runtime dependency pins are kept in `backend/requirements.txt`. They are exact versions so Docker builds and deployments use the same direct package versions. The image and CI use Python 3.13.
+
+Security-reviewed pins for the PDF, image, multipart, and cryptography components are currently:
+
+| Package | Pinned version | Reason |
+|---|---:|---|
+| WeasyPrint | `70.0` | Includes the 2026 security fixes for PDF URL fetching and EPS handling. |
+| Pillow | `13.0.0` | Includes the 2026 image decoder and PDF parser security fixes. |
+| python-multipart | `0.0.34` | Includes the query-string parser and form-parameter handling fixes introduced in `0.0.30`/`0.0.31`. |
+| cryptography | `51.0.1` | Includes fixes for the reported certificate validation and PKCS#7 issues. |
+
+Run the same dependency audit used by CI from the repository root:
+
+```bash
+python -m pip install -r backend/requirements-dev.txt pip-audit
+pip-audit -r backend/requirements.txt
+```
+
+CI audits `backend/requirements-dev.txt`, which includes both runtime and development requirements. Re-run the audit after every dependency change. Do not silence advisories with ignore rules unless a documented, reviewed exception is necessary.
+
 ## 4. Configure the environment
 
 Create the local environment file from the template:

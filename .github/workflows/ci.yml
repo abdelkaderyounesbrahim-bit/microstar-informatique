@@ -113,8 +113,8 @@ jobs:
           DATABASE_URL: sqlite:///./ci-tests.sqlite3
           SESSION_SECRET: ci-only-not-for-deployment
         run: python -m pytest -q backend/tests
-      - name: Audit Python dependencies
-        run: pip-audit -r backend/requirements.txt
+      - name: Audit runtime and development Python dependencies
+        run: pip-audit -r backend/requirements-dev.txt
 
   frontend:
     runs-on: ubuntu-latest
