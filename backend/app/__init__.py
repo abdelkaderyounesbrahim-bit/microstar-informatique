@@ -1,0 +1,1 @@
+"""MICROSTAR FastAPI application package."""

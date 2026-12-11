@@ -1,0 +1,30 @@
+# Never send local settings, secrets or runtime artifacts to Docker build context.
+.env
+.env.*
+!.env.example
+logs/
+backups/
+media/
+
+# Tooling and generated files
+.git/
+**/node_modules/
+**/.next/
+**/out/
+**/dist/
+**/build/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/*.py[cod]
+**/*.tsbuildinfo
+
+# Local databases and editor files
+*.db
+*.sqlite
+*.sqlite3
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

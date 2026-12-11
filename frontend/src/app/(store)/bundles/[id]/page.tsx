@@ -1,0 +1,17 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { api } from "@/lib/api";
+import { onCatalogImageError } from "@/lib/image-fallback";
+import { useLocale } from "@/providers/locale-provider";
+import { dzd } from "@/lib/format";
+import { Icon } from "@/components/ui/icon";
+import type { Product } from "@/types";
+
+type Bundle={id:number;title:string;description:string;bundle_price:string;image_path:string;products:Product[]};
+export default function BundleDetailPage(){const params=useParams<{id:string}>();const {locale,tKey}=useLocale();const [bundle,setBundle]=useState<Bundle|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState(false);const [busy,setBusy]=useState(false);const [added,setAdded]=useState(false);
+ const load=useCallback(async()=>{setLoading(true);try{setBundle(await api<Bundle>(`/public/bundles/${params.id}?lang=${locale}`));setError(false)}catch{setError(true)}finally{setLoading(false)}},[params.id,locale]);useEffect(()=>{void load()},[load]);
+ async function add(){if(busy)return;setBusy(true);try{const cart=await api<{count:number}>('/cart/bundles',{method:'POST',body:JSON.stringify({bundle_id:Number(params.id),quantity:1})});window.dispatchEvent(new CustomEvent('microstar-cart-updated',{detail:cart.count}));setAdded(true);window.setTimeout(()=>setAdded(false),1500)}catch{setError(true)}finally{setBusy(false)}}
+ return <section className="section bundle-detail-section"><div className="container">{loading?<div className="empty-state">{tKey("bundles.detail.loading_bundle")}</div>:error||!bundle?<div className="notice notice-error">{tKey("bundles.detail.could_not_find_the_bundle")} <Link href="/bundles">{tKey("bundles.detail.back_to_bundles")}</Link></div>:<><div className="bundle-detail-layout"><div className="bundle-detail-image">{bundle.image_path?<img src={bundle.image_path} alt={bundle.title} onError={onCatalogImageError}/>:<Icon name="box" size={70}/>}</div><div className="bundle-detail-copy"><div className="breadcrumbs"><Link href="/">{tKey("campaigns.detail.home")}</Link><span>/</span><Link href="/bundles">{tKey("bundles.detail.bundles")}</Link></div><span className="eyebrow">MICROSTAR · {tKey("bundles.detail.bundle")}</span><h1 dir="rtl" lang="ar">{bundle.title}</h1><p dir="rtl" lang="ar">{bundle.description}</p><strong className="bundle-detail-price">{dzd(bundle.bundle_price)} دج</strong><small>{bundle.products.length} {tKey("bundles.detail.included_products")}</small><button className="btn btn-teal" type="button" disabled={busy} onClick={add}><Icon name="bag"/>{busy?tKey("bundles.detail.adding"):added?tKey("bundles.detail.bundle_added_to_cart"):tKey("bundles.detail.add_bundle_to_cart")}</button></div></div><div className="section-head bundle-products-heading"><div><h2>{tKey("bundles.detail.bundle_contents")}</h2><p>{tKey("bundles.detail.these_are_the_products_included_in_this_bundle")}</p></div></div><div className="bundle-detail-products">{bundle.products.map(product=><Link href={`/product/${product.slug}`} className="bundle-detail-product" key={product.id}><img src={product.image_url||'/product-placeholder.svg'} alt={product.name} onError={onCatalogImageError}/><span><strong>{product.name}</strong><small>{product.brand}</small></span><b>{dzd(product.base_price||product.price)} دج</b></Link>)}</div></>}</div></section>}
